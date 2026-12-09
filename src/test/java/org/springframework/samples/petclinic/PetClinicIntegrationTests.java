@@ -80,6 +80,22 @@ public class PetClinicIntegrationTests {
 		assertThat(result.getBody()).contains("Fecha", "Descripción");
 	}
 
+	@Test
+	void actuatorHealth() {
+		RestClient restClient = RestClient.builder().baseUrl("http://localhost:" + port).build();
+		ResponseEntity<String> result = restClient.get().uri("/actuator/health").retrieve().toEntity(String.class);
+		assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(result.getBody()).contains("\"status\":\"UP\"", "\"database\"", "\"H2\"");
+	}
+
+	@Test
+	void actuatorMetrics() {
+		RestClient restClient = RestClient.builder().baseUrl("http://localhost:" + port).build();
+		ResponseEntity<String> result = restClient.get().uri("/actuator/metrics").retrieve().toEntity(String.class);
+		assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(result.getBody()).contains("\"names\"");
+	}
+
 	public static void main(String[] args) {
 		SpringApplication.run(PetClinicApplication.class, "--spring.docker.compose.lifecycle-management=NONE");
 	}
